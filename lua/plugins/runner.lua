@@ -21,7 +21,7 @@ return {
       '<leader>rc',
       function()
         local file = vim.fn.expand '%:p'
-        vim.ui.input({ prompt = 'uv run: ', default = 'python ' .. file }, function(cmd)
+        vim.ui.input({ prompt = 'uv run: ', default = 'python ' .. vim.fn.shellescape(file) }, function(cmd)
           if cmd then
             Snacks.terminal('uv run ' .. cmd, {
               win = { position = 'bottom', height = 0.3 },

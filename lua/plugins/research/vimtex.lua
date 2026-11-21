@@ -1,4 +1,4 @@
--- lua/plugins/vimtex.lua
+-- lua/plugins/research/vimtex.lua
 return {
   'lervag/vimtex',
   lazy = false, -- must not lazy-load: inverse search needs :VimtexInverseSearch globally

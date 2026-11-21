@@ -5,6 +5,12 @@ local s, t, i = ls.snippet, ls.text_node, ls.insert_node
 ls.filetype_extend('plaintex', { 'tex' })
 ls.filetype_extend('latex', { 'tex' })
 
+-- label text: lowercase, runs of spaces and non-alphanumerics become '-'
+local function slugify(text)
+  local slug = (text or ''):lower():gsub('[^%w]+', '-')
+  return slug
+end
+
 ls.add_snippets('tex', {
   s('enum', {
     t { '\\begin{enumerate}', '\t\\item ' },
@@ -27,7 +33,7 @@ ls.add_snippets('tex', {
     i(3, 'Caption'),
     t { '}', '\t\\label{fig:' },
     f(function(args)
-      return slugify(args[2][1])
+      return slugify(args[1][1])
     end, { 2 }),
     t { '}', '\\end{figure}' },
     i(0),

@@ -58,7 +58,7 @@ return {
       testcases_output_file_format = '$(FNOEXT)_output$(TCNUM).txt',
 
       -- === UI / RECEIVE SETTINGS ===
-      start_receiving_persistently_on_setup = false, -- manual `:CompetiTestReceive`
+      start_receiving_persistently_on_setup = false, -- manual `:CompetiTest receive problem` (<leader>pp)
       received_files_extension = 'cpp',
       template_file = {
         cpp = vim.fn.stdpath 'config' .. '/templates/cp.cpp',

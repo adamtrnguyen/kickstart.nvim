@@ -5,7 +5,7 @@
 A starting point for Neovim that is:
 
 * Small
-* Single-file
+* Modular (`init.lua` plus `lua/plugins/`)
 * Completely Documented
 
 **NOT** a Neovim distribution, but instead a starting point for your configuration.
@@ -22,7 +22,9 @@ If you are experiencing issues, please make sure you have the latest versions.
 ### Install External Dependencies
 
 External Requirements:
+- Neovim 0.12 or later (`init.lua` sets 0.12 options such as `pumborder`)
 - Basic utils: `git`, `make`, `unzip`, C Compiler (`gcc`)
+- The [tree-sitter](https://github.com/tree-sitter/tree-sitter) CLI, 0.26.1 or later (nvim-treesitter `main` builds parsers with it)
 - [ripgrep](https://github.com/BurntSushi/ripgrep#installation),
   [fd-find](https://github.com/sharkdp/fd#installation)
 - Clipboard tool (xclip/xsel/win32yank or other depending on the platform)
@@ -69,12 +71,12 @@ too - it's ignored in the kickstart repo to make maintenance easier, but it's
 
 > [!NOTE]
 > If following the recommended step above (i.e., forking the repo), replace
-> `nvim-lua` with `<your_github_username>` in the commands below
+> `adamtrnguyen` with `<your_github_username>` in the commands below
 
 <details><summary> Linux and Mac </summary>
 
 ```sh
-git clone https://github.com/nvim-lua/kickstart.nvim.git "${XDG_CONFIG_HOME:-$HOME/.config}"/nvim
+git clone https://github.com/adamtrnguyen/kickstart.nvim.git "${XDG_CONFIG_HOME:-$HOME/.config}"/nvim
 ```
 
 </details>
@@ -84,13 +86,13 @@ git clone https://github.com/nvim-lua/kickstart.nvim.git "${XDG_CONFIG_HOME:-$HO
 If you're using `cmd.exe`:
 
 ```
-git clone https://github.com/nvim-lua/kickstart.nvim.git "%localappdata%\nvim"
+git clone https://github.com/adamtrnguyen/kickstart.nvim.git "%localappdata%\nvim"
 ```
 
 If you're using `powershell.exe`
 
 ```
-git clone https://github.com/nvim-lua/kickstart.nvim.git "${env:LOCALAPPDATA}\nvim"
+git clone https://github.com/adamtrnguyen/kickstart.nvim.git "${env:LOCALAPPDATA}\nvim"
 ```
 
 </details>
@@ -108,9 +110,8 @@ the current plugin status. Hit `q` to close the window.
 
 #### Read The Friendly Documentation
 
-Read through the `init.lua` file in your configuration folder for more
-information about extending and exploring Neovim. That also includes
-examples of adding popularly requested plugins.
+`init.lua` holds the options and the lazy.nvim bootstrap; the plugin specs
+live in `lua/plugins/` (see [Plugin Partitions](#plugin-partitions)).
 
 > [!NOTE]
 > For more information about a particular plugin check its repository's documentation.
@@ -170,12 +171,12 @@ The following optimizations have been applied on top of the base kickstart confi
 | blink.cmp: `fuzzy = 'prefer_rust_with_warning'` | `blink.lua` | Rust fuzzy matcher is significantly faster than Lua |
 | blink.cmp: `event = InsertEnter + CmdlineEnter` | `blink.lua` | Was `VimEnter` — no need for completion at startup |
 | which-key: `delay = 200` (from 0) | `which_key.lua` | Instant popup on every leader press caused micro-stutters |
-| Telescope: `cmd + keys` lazy loading | `telescope.lua` | Was `event = VimEnter` — now only loads when you search |
-| Telescope: `file_ignore_patterns` | `telescope.lua` | Skips node_modules, .git, \_\_pycache\_\_, .venv, .egg-info |
-| Treesitter: `additional_vim_regex_highlighting = false` | `nvim_treesitter.lua` | Running both treesitter and regex highlighting doubles the work |
+| Snacks picker (replaces Telescope): `lazy = false` | `snacks.lua` | Loads at startup (priority 1000); the picker is part of snacks.nvim |
+| Snacks picker: `picker.sources` files/grep `exclude` | `snacks.lua` | Skips node_modules, .git, \_\_pycache\_\_, \*.pyc, .venv, .egg-info |
+| Regex highlighting held off: `syntax manual`, treesitter started per buffer with `vim.treesitter.start` | `init.lua`, `nvim_treesitter.lua` | Running both treesitter and regex highlighting doubles the work |
 | Snacks: `bigfile = { enabled = true }` | `snacks.lua` | Auto-disables treesitter/LSP on large files |
-| vimtex: `ft = 'tex'` (from `lazy = false`) | `research/vimtex.lua` | Only loads for LaTeX files, not every startup |
-| Inlay hints disabled in insert mode | `nvim_lspconfig.lua` | They fire on every keystroke — can block editor if LSP is slow |
+| vimtex: stays `lazy = false` | `research/vimtex.lua` | Must not lazy-load: inverse search needs `:VimtexInverseSearch` globally |
+| Inlay hints disabled in insert mode | `lsp_setup.lua` | They fire on every keystroke — can block editor if LSP is slow |
 
 #### Removed Plugins
 
@@ -211,19 +212,6 @@ After installing all the dependencies continue with the [Install Kickstart](#Ins
 
 #### Windows Installation
 
-<details><summary>Windows with Microsoft C++ Build Tools and CMake</summary>
-Installation may require installing build tools and updating the run command for `telescope-fzf-native`
-
-See `telescope-fzf-native` documentation for [more details](https://github.com/nvim-telescope/telescope-fzf-native.nvim#installation)
-
-This requires:
-
-- Install CMake and the Microsoft C++ Build Tools on Windows
-
-```lua
-{'nvim-telescope/telescope-fzf-native.nvim', build = 'cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release && cmake --install build --prefix build' }
-```
-</details>
 <details><summary>Windows with gcc/make using chocolatey</summary>
 Alternatively, one can install gcc and make which don't require changing the config,
 the easiest way is to use choco:

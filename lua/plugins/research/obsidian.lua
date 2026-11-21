@@ -1,4 +1,4 @@
--- lua/plugins/obsidian.lua
+-- lua/plugins/research/obsidian.lua
 local vault = '/Users/adam/Library/CloudStorage/OneDrive-Personal/Obsidian Vault'
 
 return {
